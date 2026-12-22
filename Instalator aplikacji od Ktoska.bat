@@ -27,7 +27,7 @@ if %errorlevel% neq 0 (
     powershell -NoProfile -Command "Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe" >nul 2>&1
     timeout /t 3 /nobreak >nul
 )
-winget source update --accept-source-agreements --disable-interactivity >nul 2>&1
+winget source update --disable-interactivity >nul 2>&1
 
 title Menu Ktośko-Instalatora Aplikacji
 :MENU
@@ -79,7 +79,7 @@ winget install --exact --id Guru3D.Afterburner --silent --accept-source-agreemen
 echo [3/4] Instalowanie Thread Pilot (Optymalizacja wątków CPU)...
 winget install --exact --id PrimeBuild.ThreadPilot --silent --accept-source-agreements --accept-package-agreements
 echo [4/4] Instalowanie Process Lasso (Stabilizacja klatek i CPU)...
-winget install --exact --id Bitsum.ProcessLasso --silent --accept-source-agreements --accept-package-agreements
+winget install --exact --id BitSum.ProcessLasso --silent --accept-source-agreements --accept-package-agreements
 echo =================================================================
 echo   Pakiet Wydajnościowy został zainstalowany!
 echo =================================================================
@@ -108,7 +108,7 @@ cls
 echo [1/8] Instalowanie Steam...
 winget install --exact --id Valve.Steam --silent --accept-source-agreements --accept-package-agreements
 echo [2/8] Instalowanie Revo Uninstaller...
-winget install --exact --id VSRevoGroup.RevoUninstaller --silent --accept-source-agreements --accept-package-agreements
+winget install --exact --id RevoUninstaller.RevoUninstaller --silent --accept-source-agreements --accept-package-agreements
 echo [3/8] Instalowanie Hide.me VPN...
 winget install --exact --id eVenture.HideMe --silent --accept-source-agreements --accept-package-agreements
 echo [4/8] Instalowanie Proton VPN...
@@ -120,13 +120,14 @@ winget install --exact --id abbodi1406.vcredist --silent --accept-source-agreeme
 echo [7/8] Instalowanie bibliotek DirectX (Wymagane do klasycznych gier)...
 winget install --exact --id Microsoft.DirectX --silent --accept-source-agreements --accept-package-agreements
 echo [8/8] Instalowanie Snappy Driver Installer Origin (SDIO)...
-winget install --exact --id GlennDelahoy.SnappyDriverInstallerOrigin --silent --accept-source-agreements --accept-package-agreements
+winget install --exact --id GlennDelahoy.SnappyDriverInstallerOrigin --scope machine --silent --accept-source-agreements --accept-package-agreements
+if %errorlevel% neq 0 winget install --exact --id GlennDelahoy.SnappyDriverInstallerOrigin --silent --accept-source-agreements --accept-package-agreements
 
 echo Inicjalizacja pakietu SDIO (Czekaj, to może chwilkę potrwać)...
 timeout /t 5 /nobreak >nul
 
 echo Tworzenie inteligentnego skrótu do SDIO na Pulpicie...
-powershell -NoProfile -Command "$ws = New-Object -ComObject WScript.Shell; $retry = 0; $pkgPath = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages'; while ($retry -lt 10) { $target = (Get-ChildItem -Path $pkgPath -Filter SDIO_auto.bat -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).FullName; if ($target) { $s = $ws.CreateShortcut([System.IO.Path]::Combine([Environment]::GetFolderPath('Desktop'), 'SDIO.lnk')); $s.TargetPath = $target; $s.WorkingDirectory = [System.IO.Path]::GetDirectoryName($target); $s.Save(); Write-Output 'Skrót utworzony pomyślnie!'; break } else { Start-Sleep -Seconds 2; $retry++ } }; if (-not $target) { Write-Output 'Nie znaleziono pliku SDIO_auto.bat. Sprawdź folder AppData.' }"
+powershell -NoProfile -Command "$ws = New-Object -ComObject WScript.Shell; $roots = @((Join-Path $env:ProgramFiles 'WinGet\Packages'), (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages')) | Where-Object { Test-Path $_ }; $target = $null; if ($roots) { for ($i = 0; $i -lt 10 -and -not $target; $i++) { $target = (Get-ChildItem -Path @($roots) -Filter 'SDIO_auto.bat' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).FullName; if (-not $target) { Start-Sleep -Seconds 2 } } }; if ($target) { $s = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'SDIO.lnk')); $s.TargetPath = $target; $s.WorkingDirectory = Split-Path $target; $s.Save(); Write-Output 'Skrót utworzony pomyślnie!' } else { Write-Output 'Nie znaleziono pliku SDIO_auto.bat.' }"
 
 echo =================================================================
 echo   Pakiet dla Graczy został zainstalowany!
